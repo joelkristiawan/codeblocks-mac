@@ -1,0 +1,4 @@
+.DS_Store
+/build/
+# The built app goes in a GitHub Release, not in the repository
+/CodeBlocks.app/

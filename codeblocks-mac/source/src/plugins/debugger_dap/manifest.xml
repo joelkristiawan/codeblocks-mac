@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_plugin_manifest_file>
+    <SdkVersion major="2" minor="25" release="0" />
+    <Plugin name="DebuggerDAP">
+        <Value title="LLDB (DAP) debugger" />
+        <Value version="0.1" />
+        <Value description="Source-level debugging with LLDB, using its Debug Adapter Protocol server lldb-dap." />
+        <Value author="" />
+        <Value authorEmail="" />
+        <Value authorWebsite="" />
+        <Value thanksTo="Code::Blocks team" />
+        <Value license="GPL" />
+    </Plugin>
+</CodeBlocks_plugin_manifest_file>

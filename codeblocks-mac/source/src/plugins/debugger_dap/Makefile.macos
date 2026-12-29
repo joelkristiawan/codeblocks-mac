@@ -1,0 +1,47 @@
+# Builds the LLDB (DAP) debugger plugin against an installed Code::Blocks.
+# It is not part of the autotools build.
+#
+#   make -f Makefile.macos PREFIX=/path/to/install WX_CONFIG=/path/to/wx-config install
+
+PREFIX    ?= /usr/local
+WX_CONFIG ?= wx-config
+BUILDDIR  ?= .
+SRCROOT   ?= ../..
+
+CXX      ?= g++
+CPPFLAGS += -DCB_AUTOCONF -DPIC -DTIXML_USE_STL=YES \
+            -I$(SRCROOT)/include -I$(SRCROOT)/include/tinyxml \
+            -I$(SRCROOT)/include/scripting/include -I$(SRCROOT)/sdk/wxscintilla/include \
+            $(shell $(WX_CONFIG) --cppflags)
+CXXFLAGS ?= -O2 -Wall
+CXXFLAGS += -std=c++11 -fPIC -fexceptions
+
+SOURCES = dapclient.cpp debugger_dap.cpp
+OBJECTS = $(SOURCES:%.cpp=$(BUILDDIR)/%.o)
+PLUGIN  = $(BUILDDIR)/libdebugger_dap.dylib
+ZIP     = $(BUILDDIR)/debugger_dap.zip
+
+all: $(PLUGIN) $(ZIP)
+
+$(BUILDDIR)/%.o: %.cpp dapclient.h debugger_dap.h
+	@mkdir -p $(BUILDDIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(PLUGIN): $(OBJECTS)
+	$(CXX) -dynamiclib -install_name $(PREFIX)/lib/codeblocks/plugins/libdebugger_dap.dylib \
+		$(OBJECTS) $(PREFIX)/lib/libcodeblocks.0.dylib \
+		$(shell $(WX_CONFIG) --libs std,aui,propgrid) -o $@
+
+$(ZIP): manifest.xml
+	@mkdir -p $(BUILDDIR)
+	rm -f $@
+	zip -j $@ manifest.xml > /dev/null
+
+install: all
+	install -m 755 $(PLUGIN) $(PREFIX)/lib/codeblocks/plugins/
+	install -m 644 $(ZIP) $(PREFIX)/share/codeblocks/
+
+clean:
+	rm -f $(OBJECTS) $(PLUGIN) $(ZIP)
+
+.PHONY: all install clean
